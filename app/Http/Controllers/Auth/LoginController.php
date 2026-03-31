@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use Illuminate\Http\Request; // Importation importante pour la fonction
+use Illuminate\Http\Request;
 
 class LoginController extends Controller
 {
     use AuthenticatesUsers;
 
-    // Par défaut (si ce n'est pas l'admin), on redirige vers l'accueil
-    protected $redirectTo = '/'; 
+    protected $redirectTo = '/';
 
     public function __construct()
     {
@@ -19,17 +18,20 @@ class LoginController extends Controller
         $this->middleware('auth')->only('logout');
     }
 
-    /**
-     * Cette fonction gère la redirection personnalisée après connexion
-     */
     protected function authenticated(Request $request, $user)
     {
-        // 1. Vérification si c'est l'ADMIN (Mets ton email admin ici)
         if ($user->email == 'admin@techmedico.com') {
             return redirect()->route('admin.dashboard');
         }
 
-        // 2. Si c'est un Patient ou Médecin classique, redirection par défaut
+        if ($user->role == 'medecin') {
+            return redirect()->route('medecin.dashboard');
+        }
+
+        if ($user->role == 'patient') {
+            return redirect()->route('patient.dashboard');
+        }
+
         return redirect('/');
     }
 }
